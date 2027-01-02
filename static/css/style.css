@@ -73,6 +73,13 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+
+/* Make sure filtered book cards are actually hidden */
+.book-link[hidden] {
+    display: none !important;
+}
+
+
 .book-link:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);

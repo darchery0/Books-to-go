@@ -32,7 +32,10 @@
 
     <h3>Filter by genre</h3>
 
-    <div class="genre-filters" id="genreFilters">
+    <div
+    class="genre-filters"
+    id="genreFilters"
+    data-selected-genre="{{ selected_genre|default('', true) }}">
 
         <button type="button" class="genre-filter" data-genre="">
             All Genres
@@ -85,42 +88,83 @@
 
     </section>
 
+<p id="noResults" class="muted" hidden>
+    No books found. Try another search or genre.
+</p>
+
+
 </main>
 
 <script>
+
+
 const search = document.getElementById('search');
+const genreFilters = document.getElementById('genreFilters');
 const genreButtons = document.querySelectorAll('.genre-filter');
+const cards = document.querySelectorAll('#catalog .book');
+const noResults = document.getElementById('noResults');
 
-let selectedGenre = {{ selected_genre|tojson }};
+let selectedGenre = genreFilters.dataset.selectedGenre || '';
 
-function filter() {
-    const q = search.value.toLowerCase();
+function filterBooks() {
+    const searchText = search.value.trim().toLowerCase();
+    const selected = selectedGenre.trim().toLowerCase();
 
-    document.querySelectorAll('#catalog .book').forEach(card => {
-        card.hidden = !(
-            card.dataset.search.includes(q) &&
-            (!selectedGenre || card.dataset.genre === selectedGenre)
-        );
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const titleAndAuthor = (
+            card.dataset.search || ''
+        ).toLowerCase();
+
+        const bookGenre = (
+            card.dataset.genre || ''
+        ).trim().toLowerCase();
+
+        const matchesSearch = titleAndAuthor.includes(searchText);
+
+        const matchesGenre =
+            selected === '' || bookGenre === selected;
+
+        const isVisible = matchesSearch && matchesGenre;
+
+        card.hidden = !isVisible;
+
+        if (isVisible) {
+            visibleCount++;
+        }
     });
 
+    // Highlight the selected genre button
     genreButtons.forEach(button => {
+        const buttonGenre = (
+            button.dataset.genre || ''
+        ).trim().toLowerCase();
+
         button.classList.toggle(
             'active',
-            button.dataset.genre === selectedGenre
+            buttonGenre === selected
         );
     });
+
+    // Show a message if no books match
+    noResults.hidden = visibleCount > 0;
 }
 
+// Genre button clicks
 genreButtons.forEach(button => {
     button.addEventListener('click', () => {
-        selectedGenre = button.dataset.genre;
-        filter();
+        selectedGenre = button.dataset.genre || '';
+        filterBooks();
     });
 });
 
-search.addEventListener('input', filter);
+// Search as the user types
+search.addEventListener('input', filterBooks);
 
-filter();
+// Run filters when the page first loads
+filterBooks();
+
 </script>
 
 </body>
